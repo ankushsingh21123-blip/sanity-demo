@@ -1,18 +1,17 @@
 import { createClient } from "next-sanity";
 import { parse, evaluateSync, toJS } from "groq-js";
 import { seedDocuments } from "./seed-data";
+import { configuredProject } from "./studio-mode";
 
 // Connection comes from env vars (see .env.example).
 // NEXT_PUBLIC_SANITY_PROJECT_ID = the free-tier project id from sanity.io/manage
 // NEXT_PUBLIC_SANITY_DATASET   = dataset name, default "production"
-export const projectId =
-  process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || "";
+export const projectId = configuredProject(process.env.NEXT_PUBLIC_SANITY_PROJECT_ID);
 export const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || "production";
 
 // True only when a real project id is configured. The placeholder value
 // "your-project-id" (and an empty value) both mean "not configured".
-export const isSanityConfigured =
-  Boolean(projectId) && projectId !== "your-project-id";
+export const isSanityConfigured = Boolean(projectId);
 
 export const dataSource: "sanity" | "seed" = isSanityConfigured
   ? "sanity"

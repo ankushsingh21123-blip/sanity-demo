@@ -23,8 +23,7 @@ async function DoctorsList() {
   return (
     <>
       <p className="mt-2 text-zinc-600">
-        {doctors.length} doctors. Listed from Sanity CMS via GROQ, ordered by
-        name.
+        {doctors.length} doctors. Ordered by name.
       </p>
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         {doctors.map((doctor) => (

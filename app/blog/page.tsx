@@ -15,8 +15,7 @@ async function PostsList() {
   return (
     <>
       <p className="mt-2 text-zinc-600">
-        {posts.length} articles. Listed from Sanity CMS via GROQ, newest
-        first.
+        {posts.length} articles. Newest first.
       </p>
       <div className="mt-6 grid gap-4">
         {posts.map((post) => (

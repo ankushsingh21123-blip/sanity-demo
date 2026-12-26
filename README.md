@@ -6,8 +6,7 @@ CMS skill gap in Ankush Singh's freelance queue (four queued Next.js jobs
 name Sanity: a hospital website MVP, a site update, a vape site, and a
 launch site + CMS).
 
-Live demo: **not deployed yet** — see [Deploy to Vercel](#deploy-to-vercel)
-for the exact steps (free tier, no card).
+[Open the clinic demo](https://sanity-demo-ruby.vercel.app/) or [browse the Studio preview](https://sanity-demo-ruby.vercel.app/studio).
 
 ## What it is
 
@@ -19,8 +18,7 @@ A fictional clinic website, **"Riverside Family Clinic"**, with:
 - **Services** (`/services`) — service list from Sanity via GROQ.
 - **Health blog** (`/blog`, `/blog/[slug]`) — article index + article pages,
   newest first, with portable-text body rendering.
-- **Sanity Studio** (`/studio`) — the full Sanity Studio, embedded in the
-  Next.js app, for editing doctors, services and posts.
+- **Sanity Studio** (`/studio`) shows a read-only overview of the bundled records by default. Selecting a collection opens its public listing. Once a project is configured, the same route opens the embedded editor.
 
 Sanity schemas (`sanity/schemaTypes/`):
 
@@ -41,10 +39,7 @@ Sanity schemas (`sanity/schemaTypes/`):
   show a banner saying so. The seed documents are shaped exactly like
   Sanity documents, and the same GROQ queries run against them locally
   (via `groq-js`) and against a real dataset (via the Sanity client).
-- **Sanity Studio needs a real project.** The Studio route is wired and
-  builds cleanly, but it shows Sanity's own "project not found" screen
-  until `NEXT_PUBLIC_SANITY_PROJECT_ID` points at a real free-tier
-  project. Creating one takes ~5 minutes and needs no card — see below.
+- The Studio preview reads the bundled data locally without contacting Sanity. It shows actual collection counts and has no editing controls. It appears when the project ID is unset, blank or the example value `your-project-id`. A real project is required to edit records.
 
 ## Run it locally
 
@@ -73,9 +68,7 @@ With no env vars set, the site works fully on seed data. To connect Sanity:
 
 ## Deploy to Vercel
 
-Free tier, no card. Do **not** deploy from this repo until the project id is
-set — otherwise the live site serves seed data (which is fine for a demo,
-but the Studio won't load).
+For the read-only demo, leave the Sanity variables unset and follow steps 1, 2 and 4. To use an existing CMS project, include steps 3 and 5. Rebuild after changing public environment variables.
 
 1. Push this repo to GitHub (already done — see below), then in Vercel:
    **Add New → Project → Import** `sanity-demo`.
@@ -96,44 +89,15 @@ That is the whole deploy. The Studio is served from the same deployment at
 ## Tests
 
 ```bash
-npm test         # 10 GROQ query tests — evaluates the real queries in
-                 # lib/queries.ts against the seed documents with groq-js
-npm run build    # Next.js production build (must pass)
+npm test         # 14 checks using bundled data
 npm run lint     # ESLint
+npm run build    # Next.js production build
+npm start        # Serve the production build
 ```
 
-What was tested (25 Nov 2026, this machine):
+Checks cover the GROQ lists and detail queries, unknown slugs, deterministic date formatting, seed records, editor selection and collection counts. No CMS account is needed for these checks.
 
-- `npm test`: **11/11 passed** — doctors (4, name order), doctor by slug
-  (found + unknown → null), doctor slugs (4, for `generateStaticParams`),
-  services (5, title order), posts (3, newest first), post by slug
-  (with its 4 body blocks), post by unknown slug (→ null), post slugs (3),
-  date formatting (deterministic, no `new Date()`), seed-document shape
-  (12 docs).
-- `npm run build`: **passed** — see the build log for the route list. All
-  pages render. Content pages are dynamic (rendered per request via
-  `await connection()`), because the Sanity client and the local GROQ
-  evaluator both call `new Date()` internally, which Next.js forbids
-  during static prerendering — and dynamic rendering also means Sanity
-  edits show up without a rebuild. `generateStaticParams` still
-  enumerates the 4 doctor slugs and 3 blog slugs.
-- Live HTTP smoke test: **passed 25 Nov 2026** against `next start`
-  (production build, port 3210): `/`, `/doctors`, `/services`, `/blog`,
-  `/doctors/ananya-rao`, `/blog/see-a-doctor-sooner`, `/studio` all
-  returned **200**. Verified in the HTML: all 4 doctors on `/doctors`,
-  all 5 services on `/services`, all 3 posts on `/blog`, the "Demo content
-  — bundled seed data" banner on `/`, doctor detail (role +
-  qualification) and a post body paragraph on the detail pages. `/studio`
-  returns 200 (Studio shell; shows Sanity's "project not found" screen
-  until a real project id is set — expected).
-- `npm run lint`: **clean** (0 errors, 0 warnings).
-
-## What is NOT verified yet
-
-- A live Sanity project + dataset (needs a Sanity account — a sign-in step
-  only Ankush can do; no account exists yet).
-- The Studio editing flow end-to-end (same gate).
-- The Vercel deployment itself (deploy-ready, not deployed — by design).
+To verify the default flow in a browser, visit `/studio`. Check for four doctors, five services and three articles. Follow each collection link and return through the Studio navigation. Verify that the setup instructions expand with Enter. A configured project's authentication, content editing and publishing require separate checks against that project.
 
 ## Repo
 

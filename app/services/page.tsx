@@ -13,8 +13,7 @@ async function ServicesList() {
   return (
     <>
       <p className="mt-2 text-zinc-600">
-        {services.length} services. Listed from Sanity CMS via GROQ, ordered
-        by title.
+        {services.length} services. Ordered by title.
       </p>
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         {services.map((service) => (

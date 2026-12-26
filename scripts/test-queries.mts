@@ -15,6 +15,7 @@ import {
   postSlugsQuery,
 } from "../lib/queries.ts";
 import { seedDocuments } from "../lib/seed-data.ts";
+import { configuredProject, demoCollections } from "../lib/studio-mode.ts";
 import { formatDate } from "../lib/format-date.ts";
 
 type Check = { name: string; run: () => Promise<void> | void };
@@ -171,6 +172,27 @@ check("seed documents are valid Sanity-shaped docs", () => {
     );
   }
   assert(seedDocuments.length === 12, `expected 12 seed docs, got ${seedDocuments.length}`);
+});
+
+check("an unset, whitespace or placeholder project keeps the editor offline", () => {
+  for (const id of [undefined, "", "  ", "your-project-id", " your-project-id "]) {
+    assert(configuredProject(id) === "", "expected the bundled preview");
+  }
+});
+
+check("a configured project selects the editor", () => {
+  assert(configuredProject(" sample123 ") === "sample123", "trim the configured id");
+});
+
+check("the preview counts only its matching records and links to public lists", () => {
+  const collections = demoCollections(seedDocuments);
+  const rows = collections.map(({ href, count }) => [href, count]);
+  assert(
+    JSON.stringify(rows) === JSON.stringify([["/doctors", 4], ["/services", 5], ["/blog", 3]]),
+    "preview routes or totals changed",
+  );
+  const empty = demoCollections([]);
+  assert(empty.every((row) => row.count === 0), "totals must come from the supplied data");
 });
 
 // ---- runner ----
