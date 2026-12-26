@@ -1,10 +1,6 @@
 # Sanity Demo — Clinic Website (Next.js + Sanity CMS)
 
-A demo doctor-directory / clinic website built with **Next.js App Router +
-TypeScript + Tailwind CSS + Sanity CMS**, as a proof project for the Sanity
-CMS skill gap in Ankush Singh's freelance queue (four queued Next.js jobs
-name Sanity: a hospital website MVP, a site update, a vape site, and a
-launch site + CMS).
+Browse fictional doctors, services and posts in a Next.js clinic directory. The public preview uses bundled sample content. Connect your own Sanity project to edit content in Studio.
 
 [Open the clinic demo](https://sanity-demo-ruby.vercel.app/) or [browse the Studio preview](https://sanity-demo-ruby.vercel.app/studio).
 
